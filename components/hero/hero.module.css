@@ -1,0 +1,290 @@
+/* ============================================================
+   HERO SLIDER - stable architecture
+   wrapper (drag surface) > viewport (clips) > [canvas, slides, vignette]
+   Nothing here may ever widen the document: every layer is 100% of its
+   parent and the viewport is the single clipping context.
+   ============================================================ */
+
+.wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  height: 100vh;
+  min-height: 620px;
+  overflow: hidden;
+  background: #0a0a0b;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.wrapper:active {
+  cursor: grabbing;
+}
+
+/* The clipping viewport: controls what is visible. */
+.viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Layer 0 - the single Three.js canvas. Never leaves the hero, never
+   affects document flow, never creates its own width. */
+.sceneLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.sceneLayer canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+
+/* A complete full-viewport hero slide. Positioned at inset:0 and moved
+   purely with translateX (percent of itself), so it can never expand
+   the document or create a scrollbar. */
+.slide {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(22px, 4vw, 46px) clamp(22px, 5vw, 64px);
+  pointer-events: none;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.slideGlow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.2;
+  will-change: transform;
+}
+
+.slideTop {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.brandMark {
+  font-family: var(--font-utility);
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-0);
+  font-weight: 500;
+}
+
+.helpText {
+  font-family: var(--font-utility);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.slideBottom {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.copyBlock { max-width: 460px; pointer-events: none; }
+
+.eyebrow {
+  display: inline-block;
+  font-family: var(--font-utility);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 16px;
+  opacity: 0.9;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5.4vw, 4.4rem);
+  line-height: 1;
+  color: var(--ink-0);
+  margin-bottom: 20px;
+  letter-spacing: -0.01em;
+}
+
+.description {
+  font-family: var(--font-utility);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-1);
+  max-width: 38ch;
+}
+
+.rightRail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 28px;
+  pointer-events: auto;
+}
+
+.ctaBlock { display: flex; align-items: center; gap: 20px; }
+
+.price {
+  font-family: var(--font-utility);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--ink-1);
+}
+
+.shopNow {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 30px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--ink-0);
+  background: rgba(255,255,255,0.02);
+  overflow: hidden;
+  transition: border-color .4s ease, color .4s ease;
+}
+
+.shopNow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: translateY(101%);
+  transition: transform .45s cubic-bezier(.22,1,.36,1);
+}
+
+.shopNow:hover::before { transform: translateY(0); }
+
+.shopNowText, .shopNowArrow { position: relative; z-index: 1; transition: color .35s ease; }
+
+.shopNowText {
+  font-family: var(--font-utility);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.shopNowArrow { font-size: 15px; line-height: 1; }
+.shopNow:hover { border-color: var(--accent); color: #0a0a0b; }
+.shopNow:hover .shopNowText,
+.shopNow:hover .shopNowArrow { color: #0a0a0b; }
+
+.indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  width: 200px;
+}
+
+.indicatorNumbers {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-utility);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+}
+
+.indicatorCurrent { font-size: 15px; color: var(--ink-0); letter-spacing: 0.04em; }
+
+.progressTrack {
+  position: relative;
+  width: 200px;
+  height: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.progressFill {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+}
+
+.arrows { display: flex; align-items: center; gap: 22px; }
+
+.arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  color: var(--ink-1);
+  font-size: 14px;
+  line-height: 1;
+  transition: color .3s ease, border-color .3s ease, background .3s ease;
+}
+
+.arrow:hover { color: var(--ink-0); border-color: var(--line); background: rgba(255,255,255,.04); }
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 42%, transparent 42%, rgba(0,0,0,.3) 100%);
+}
+
+@media (max-width: 860px) {
+  .slideBottom { flex-direction: column; align-items: stretch; gap: 26px; }
+  .copyBlock { max-width: 100%; order: 1; }
+  .rightRail { align-items: flex-start; order: 2; flex-direction: row; justify-content: space-between; width: 100%; }
+  .indicator { align-items: flex-start; width: 120px; }
+  .progressTrack { width: 120px; }
+  .description { max-width: 44ch; }
+}
+
+@media (max-width: 480px) {
+  .title { font-size: clamp(2.2rem, 11vw, 3rem); }
+  .rightRail { flex-direction: column; gap: 20px; }
+  .indicator { width: 100%; }
+  .progressTrack { width: 100%; }
+}
+
+/* ---- interaction hardening: no text selection, no native drag ---- */
+.wrapper *,
+.viewport *,
+.slide * {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-drag: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+

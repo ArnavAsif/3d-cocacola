@@ -1,0 +1,63 @@
+:root {
+  --bg-0: #0a0a0b;
+  --bg-1: #16161a;
+  --ink-0: #f4f2ec;
+  --ink-1: rgba(244, 242, 236, 0.58);
+  --ink-2: rgba(244, 242, 236, 0.32);
+  --brass: #b6905c;
+  --brass-soft: rgba(182, 144, 92, 0.4);
+  --line: rgba(244, 242, 236, 0.14);
+  --line-soft: rgba(244, 242, 236, 0.07);
+
+  --font-display: "Instrument Serif", serif;
+  --font-utility: "Space Grotesk", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--bg-0);
+  color: var(--ink-0);
+  overscroll-behavior-y: none;
+  /* The page is locked to the viewport width — the browser itself must
+     never become a horizontal slider. */
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--font-utility);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+main {
+  min-height: 100dvh;
+  min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
